@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Production-grade AI chat system with vector search and function calling">
+  <title>ChatAI - Intelligent Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script>
+    // Initialize PDF.js worker
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+
+    // Configure marked for safer rendering
+    marked.setOptions({
+      breaks: true,
+      gfm: true,
+      highlight: function (code, lang) {
+        if (lang && hljs.getLanguage(lang)) {
+          return hljs.highlight(code, { language: lang }).value;
+        }
+        return hljs.highlightAuto(code).value;
+      }
+    });
+  </script>
+</head>
+
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h1 class="logo">
+          <span class="logo-icon">🤖</span>
+          <span class="logo-text">ChatAI</span>
+        </h1>
+        <button class="new-chat-btn" id="newChatBtn">
+          <span class="btn-icon">+</span>
+          New Chat
+        </button>
+      </div>
+
+      <div class="conversations-list" id="conversationsList">
+        <!-- Conversations will be loaded here -->
+      </div>
+
+      <div class="sidebar-footer">
+        <!-- Knowledge Base Toggle -->
+        <button class="kb-toggle-btn" id="kbToggleBtn">
+          📚 Knowledge Base
+        </button>
+
+        <div class="vector-stats" id="vectorStats">
+          <div class="stat-item">
+            <span class="stat-label">Documents</span>
+            <span class="stat-value" id="docCount">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Chunks</span>
+            <span class="stat-value" id="chunkCount">0</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Knowledge Base Modal -->
+    <div class="kb-modal" id="kbModal">
+      <div class="kb-modal-content">
+        <div class="kb-modal-header">
+          <h2>📚 Knowledge Base</h2>
+          <button id="kbCloseBtn" class="kb-close-btn">✕</button>
+        </div>
+
+        <div class="kb-controls">
+          <div class="kb-filter-row">
+            <div class="kb-search-wrapper">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="kbSearchInput" class="kb-search-input" placeholder="ค้นหาเอกสาร...">
+            </div>
+
+            <select id="kbCategoryFilter" class="kb-category-filter">
+              <option value="">ทุกแผนก</option>
+              <option value="IT">IT</option>
+              <option value="HR">HR</option>
+              <option value="Finance">Finance</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Sales">Sales</option>
+              <option value="Operations">Operations</option>
+              <option value="Legal">Legal</option>
+              <option value="General">General</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="kbDocumentsList" class="kb-documents-list">
+          <!-- Documents will be loaded here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Chat Area -->
+    <main class="main-content">
+      <div class="chat-header">
+        <button class="sidebar-toggle" id="sidebarToggle">
+          <span class="toggle-icon">☰</span>
+        </button>
+        <h2 class="chat-title" id="chatTitle">New Conversation</h2>
+        <div class="header-actions">
+          <div class="rag-status" id="ragStatus"
+            style="padding: 8px 16px; background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; border-radius: 8px; font-size: 0.875rem; color: #10b981; font-weight: 500;">
+            🤖 RAG Active
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">
+        <div class="welcome-screen">
+          <div class="welcome-icon">🤖</div>
+          <h2 class="welcome-title">Welcome to ChatAI</h2>
+          <p class="welcome-subtitle">Your intelligent assistant with advanced capabilities</p>
+
+          <div class="feature-grid">
+            <div class="feature-card">
+              <div class="feature-icon">💬</div>
+              <h3>Natural Conversations</h3>
+              <p>Context-aware responses with conversation memory</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">🔍</div>
+              <h3>Vector Search</h3>
+              <p>Upload files and search through your documents</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">🛠️</div>
+              <h3>Function Calling</h3>
+              <p>Automatic tool usage for calculations and data</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">📁</div>
+              <h3>File Processing</h3>
+              <p>Support for TXT, MD, JSON, CSV, PDF, Images (OCR)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-input-container">
+        <div id="uploadedFiles" class="uploaded-files"></div>
+
+        <!-- Department/Category Selector -->
+        <div class="department-selector">
+          <label for="departmentSelect" class="department-label">
+            <span class="label-icon">🏢</span>
+            <span>แผนก/ฝ่าย</span>
+          </label>
+          <select id="departmentSelect" class="department-select">
+            <option value="">ทั้งหมด</option>
+            <option value="IT">IT / เทคโนโลยีสารสนเทศ</option>
+            <option value="HR">HR / ทรัพยากรบุคคล</option>
+            <option value="Finance">Finance / การเงิน</option>
+            <option value="Marketing">Marketing / การตลาด</option>
+            <option value="Sales">Sales / ฝ่ายขาย</option>
+            <option value="Operations">Operations / ปฏิบัติการ</option>
+            <option value="Legal">Legal / กฎหมาย</option>
+            <option value="General">General / ทั่วไป</option>
+          </select>
+        </div>
+
+        <div class="upload-section">
+          <input type="file" id="fileInput" accept=".txt,.md,.json,.csv,.log,.pdf,.png,.jpg,.jpeg"
+            style="display: none;">
+          <button id="uploadBtn" class="upload-btn">
+            <span class="btn-icon">📎</span>
+            <span>อัปโหลดไฟล์</span>
+          </button>
+        </div>
+
+        <div class="input-wrapper">
+          <textarea class="chat-input" id="chatInput" placeholder="Type your message here..." rows="1"></textarea>
+          <button class="send-btn" id="sendBtn">
+            <span class="send-icon">➤</span>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/js/components.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,30 @@
+{
+  "name": "chatai-production",
+  "version": "1.0.0",
+  "description": "Production-grade AI chat system with vector search, function calling, and conversation memory",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "http-server ../public -p 3000 -c-1 --cors"
+  },
+  "keywords": [
+    "ai",
+    "chat",
+    "openai",
+    "vector-search",
+    "function-calling"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "http-server": "^14.1.1",
+    "multer": "^1.4.5-lts.1",
+    "openai": "^4.20.1",
+    "pdf-parse": "^2.4.5",
+    "tesseract.js": "^6.0.1",
+    "uuid": "^9.0.1"
+  }
+}

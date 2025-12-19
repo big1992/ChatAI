@@ -1,0 +1,5 @@
+This is a test document for testing the vector database.
+It contains multiple lines of text to ensure proper chunking and embedding generation.
+
+The ChatAI system should be able to index this document and retrieve it through semantic search.
+This will verify that the singleton pattern fix is working correctly.
