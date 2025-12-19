@@ -3,7 +3,7 @@
 class ChatApp {
     constructor() {
         this.currentConversationId = null;
-        this.apiBase = '/api';
+        this.apiBase = import.meta.env.VITE_API_BASE_URL || '/api';
         this.init();
     }
 

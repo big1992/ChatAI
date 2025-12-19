@@ -1,25 +1,24 @@
 # FastAPI Backend Requirements
 
-fastapi==0.109.0
-uvicorn[standard]==0.27.0
-python-dotenv==1.0.0
-openai==1.3.0
-httpx==0.25.2
-python-multipart==0.0.6
-pydantic==2.5.3
-pydantic-settings==2.1.0
-numpy==1.26.3
-scikit-learn==1.4.0
-pypdf==4.0.1
-aiofiles==23.2.1
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+python-dotenv>=1.0.0
+openai>=1.3.0
+httpx>=0.25.2
+python-multipart>=0.0.6
+pydantic>=2.5.3
+pydantic-settings>=2.1.0
+numpy>=1.26.3
+scikit-learn>=1.4.0
+pypdf>=4.0.1
+aiofiles>=23.2.1
 
 # RAG Enhancements
-chromadb==0.4.22                          # Vector database with persistence
-tiktoken==0.5.2                           # Token counting for chunking
-sentence-transformers==2.3.1              # Cross-encoder for reranking
-rank-bm25==0.2.2                          # BM25 sparse search
-nltk==3.8.1                               # Sentence tokenization
-langdetect==1.0.9                         # Language detection
-python-magic-bin==0.4.14                  # File type detection (Windows)
-filetype==1.2.0                           # Alternative file type detection
-
+chromadb>=0.4.22                          # Vector database with persistence
+tiktoken>=0.5.2                           # Token counting for chunking
+sentence-transformers>=2.3.1              # Cross-encoder for reranking
+rank-bm25>=0.2.2                          # BM25 sparse search
+nltk>=3.8.1                               # Sentence tokenization
+langdetect>=1.0.9                         # Language detection
+python-magic>=0.4.27                  # File type detection (Linux/Mac support for Render)
+filetype>=1.2.0                           # Alternative file type detection
